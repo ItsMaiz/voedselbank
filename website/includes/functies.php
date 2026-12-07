@@ -1,0 +1,131 @@
+<?php
+// Beveiligde sessie-instellingen
+ini_set('session.cookie_httponly', '1');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.cookie_samesite', 'Strict');
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/db.php';
+
+/** HTML-veilig maken van uitvoer (tegen XSS). */
+function e($waarde): string
+{
+    return htmlspecialchars((string)$waarde, ENT_QUOTES, 'UTF-8');
+}
+
+/** CSRF-token voor formulieren. */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_veld(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+}
+
+function controleer_csrf(): void
+{
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+        http_response_code(400);
+        exit('Ongeldig formulier. Ga terug en probeer het opnieuw.');
+    }
+}
+
+function melding(string $tekst, string $soort = 'success'): void
+{
+    $_SESSION['melding'] = ['tekst' => $tekst, 'soort' => $soort];
+}
+
+function doorsturen(string $url): void
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+/** Datum van de donderdag (samenstel-dag) in de week van $datum. */
+function donderdag_van_week(string $datum): string
+{
+    $d = new DateTime($datum);
+    $d->modify('monday this week')->modify('+3 days');
+    return $d->format('Y-m-d');
+}
+
+function datum_nl(?string $datum): string
+{
+    return $datum ? date('d-m-Y', strtotime($datum)) : '-';
+}
+
+/** Maandag t/m zondag van de week waarin $datum valt. */
+function week_grenzen(string $datum): array
+{
+    $d = new DateTime($datum);
+    $maandag = (clone $d)->modify('monday this week');
+    $zondag = (clone $maandag)->modify('+6 days');
+    return [$maandag->format('Y-m-d'), $zondag->format('Y-m-d')];
+}
+
+/** Gekozen week uit ?week=2026-W50, standaard de huidige week. Geeft een datum in die week terug. */
+function gekozen_week_datum(): string
+{
+    $week = $_GET['week'] ?? $_POST['week'] ?? '';
+    if (preg_match('/^(\d{4})-W(\d{2})$/', $week, $m)) {
+        return (new DateTime())->setISODate((int)$m[1], (int)$m[2])->format('Y-m-d');
+    }
+    return date('Y-m-d');
+}
+
+function week_waarde(string $datum): string
+{
+    return date('o-\WW', strtotime($datum));
+}
+
+/** Gekozen maand uit ?maand=2026-12, standaard de huidige maand. Geeft 'YYYY-MM' terug. */
+function gekozen_maand(): string
+{
+    $maand = $_GET['maand'] ?? $_POST['maand'] ?? '';
+    return preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $maand) ? $maand : date('Y-m');
+}
+
+/** Alle datums (Y-m-d) van een maand. */
+function dagen_van_maand(string $maand): array
+{
+    $dagen = [];
+    $d = new DateTime($maand . '-01');
+    $eind = (clone $d)->modify('last day of this month');
+    while ($d <= $eind) {
+        $dagen[] = $d->format('Y-m-d');
+        $d->modify('+1 day');
+    }
+    return $dagen;
+}
+
+function dagnaam(string $datum): string
+{
+    return ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][(int)date('w', strtotime($datum))];
+}
+
+function maand_naam(string $maand): string
+{
+    $namen = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+    return $namen[(int)substr($maand, 5, 2) - 1] . ' ' . substr($maand, 0, 4);
+}
+
+function maand_verschuif(string $maand, int $aantal): string
+{
+    return (new DateTime($maand . '-01'))->modify(($aantal >= 0 ? '+' : '') . $aantal . ' month')->format('Y-m');
+}
+
+/** Wachtwoordeisen: minimaal 8 tekens, met een letter en een cijfer. Geeft een foutmelding of null terug. */
+function controleer_wachtwoord(string $wachtwoord, string $herhaling): ?string
+{
+    if (strlen($wachtwoord) < 8) return 'Het wachtwoord moet minimaal 8 tekens hebben.';
+    if (!preg_match('/[A-Za-z]/', $wachtwoord) || !preg_match('/\d/', $wachtwoord)) return 'Het wachtwoord moet minstens één letter en één cijfer bevatten.';
+    if ($wachtwoord !== $herhaling) return 'De twee wachtwoorden zijn niet gelijk.';
+    return null;
+}
