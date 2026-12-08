@@ -1,0 +1,5 @@
+.bg-vb { background-color: #2e7d32; }
+.btn-vb { background-color: #2e7d32; color: #fff; }
+.btn-vb:hover { background-color: #1b5e20; color: #fff; }
+.login-kaart { max-width: 420px; margin: 6vh auto; }
+.table td, .table th { vertical-align: middle; }
