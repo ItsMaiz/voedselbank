@@ -6,6 +6,7 @@ Mijn deel: magazijnmedewerker (eis 5 t/m 8), eis 13 t/m 16 en de gemeenschappeli
 
 - `database/`: SQL-script met testdata (`voedselbank.sql`), ERD en uitleg
 - `website/`: de PHP-website (zie `website/LEESMIJ.md` voor installatie op XAMPP)
-- `documentatie/`: portfolio per dag en wireframes
+- `documentatie/`: portfolio per dag
+- `wireframes/`: wireframes van de schermen
 
 Zie `CHANGELOG.md` voor wat er per versie (per dag) is gemaakt.
