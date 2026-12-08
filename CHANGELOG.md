@@ -16,3 +16,5 @@
 - Versiebeheer met Git: commit per onderdeel, tag per dag
 - Portfolio afgestemd op de taakverdeling: ik doe magazijnmedewerker (eis 5 t/m 8) en eis 13 t/m 16 plus de gemeenschappelijke planning; mijn teamgenoot doet management (eis 1 t/m 4) met een eigen portfolio
 - Portfolio dag 1 gecorrigeerd en portfolio dag 2 gemaakt
+- Wireframes naar een eigen map verplaatst
+- Map documentatie uit de repository gehaald: de documentatie houden we elk zelf bij
