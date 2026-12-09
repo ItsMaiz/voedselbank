@@ -1,5 +1,150 @@
-.bg-vb { background-color: #2e7d32; }
-.btn-vb { background-color: #2e7d32; color: #fff; }
-.btn-vb:hover { background-color: #1b5e20; color: #fff; }
+/* =========================================================
+   Voedselbank Geldermalsen - huisstijl met diepte (dag 3)
+   Alles bovenop Bootstrap 5; geen extra bibliotheken.
+   ========================================================= */
+:root {
+    --vb-groen: #2e7d32;
+    --vb-donker: #1b5e20;
+    --vb-rand: #0d3b12;
+    --vb-geel: #f2c14e;
+    --vb-grond: #eef2ec;
+    --vb-tekst: #1d2a1e;
+    --vb-grijs: #5b6b5c;
+    --vb-schaduw: 0 2px 0 #d7ded4, 0 16px 32px -14px rgba(27, 60, 30, .30);
+    --vb-schaduw-hoog: 0 2px 0 #d7ded4, 0 24px 48px -12px rgba(27, 60, 30, .35);
+    --bs-primary: #2e7d32;
+    --bs-primary-rgb: 46, 125, 50;
+    --bs-link-color: #1b5e20;
+    --bs-link-color-rgb: 27, 94, 32;
+    --bs-link-hover-color: #0d3b12;
+    --bs-border-radius: .75rem;
+}
+
+body {
+    background: var(--vb-grond);
+    color: var(--vb-tekst);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .navbar-brand {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-weight: 700;
+}
+
+/* ---------- Kopbalk ---------- */
+.bg-vb { background-color: var(--vb-donker); }
+.navbar.bg-vb {
+    box-shadow: 0 6px 0 #124417, 0 18px 30px -12px rgba(0, 0, 0, .35);
+    margin-bottom: 2.5rem !important;
+    padding: .75rem 0;
+    position: relative;
+    z-index: 10;
+}
+.logo-blok {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--vb-geel); box-shadow: inset 0 -4px 0 #c9962a;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-right: .6rem;
+}
+.navbar.bg-vb .nav-link { border-radius: 10px; padding: .5rem .85rem !important; color: #ddebdd; }
+.navbar.bg-vb .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.navbar.bg-vb .nav-link.active { color: #fff; background: rgba(255, 255, 255, .16); font-weight: 600; }
+.navbar .dropdown-menu { border: 0; border-radius: 14px; box-shadow: var(--vb-schaduw-hoog); padding: .5rem; }
+.navbar .dropdown-item { border-radius: 8px; }
+.navbar .dropdown-item:active { background: var(--vb-groen); }
+
+/* ---------- Kaarten met diepte ---------- */
+.card {
+    border: 0;
+    border-radius: 20px;
+    box-shadow: var(--vb-schaduw);
+}
+.card.shadow-sm { box-shadow: var(--vb-schaduw) !important; }
+
+/* Tegels op de startpagina: kantelen licht bij hover (perspectief) */
+.tegel {
+    transition: transform .25s ease, box-shadow .25s ease;
+    transform: perspective(900px) rotateX(0) rotateY(0);
+    color: var(--vb-tekst);
+}
+.tegel:hover, .tegel:focus-visible {
+    transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-6px);
+    box-shadow: var(--vb-schaduw-hoog);
+    color: var(--vb-tekst);
+}
+.tegel-icoon {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: #e3f0e1; color: var(--vb-donker);
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -3px 0 #c5dcc2;
+    margin-bottom: .9rem;
+}
+
+/* ---------- Knoppen die je kunt indrukken ---------- */
+.btn { border-radius: 12px; font-weight: 600; transition: transform .08s ease, box-shadow .08s ease; }
+.btn-vb, .btn-success, .btn-primary {
+    background-color: var(--vb-groen); border-color: var(--vb-groen); color: #fff;
+    box-shadow: 0 4px 0 var(--vb-rand);
+}
+.btn-vb:hover, .btn-success:hover, .btn-primary:hover { background-color: var(--vb-donker); border-color: var(--vb-donker); color: #fff; }
+.btn-danger { box-shadow: 0 4px 0 #8e1c1c; }
+.btn-outline-secondary, .btn-outline-primary, .btn-outline-danger { background: #fff; box-shadow: 0 3px 0 #d7ded4; }
+.btn-outline-primary { color: var(--vb-donker); border-color: var(--vb-groen); }
+.btn-outline-primary:hover { background: var(--vb-groen); border-color: var(--vb-groen); color: #fff; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25) !important; }
+.btn:disabled { box-shadow: none; opacity: .55; }
+.btn-link { box-shadow: none; }
+
+/* ---------- Formulieren ---------- */
+.form-control, .form-select {
+    border: 2px solid #d7ded4; border-radius: 12px; background-color: #fafcf9;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--vb-groen); box-shadow: 0 0 0 4px rgba(46, 125, 50, .18);
+}
+.form-check-input:checked { background-color: var(--vb-groen); border-color: var(--vb-groen); }
+.input-group .btn { box-shadow: none; }
+
+/* ---------- Tabellen als zwevende kaart ---------- */
+.table { --bs-table-bg: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--vb-schaduw); }
+.table > thead th { background: #f4f7f2; color: var(--vb-grijs); font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid #e1e8de; }
+.table td, .table th { vertical-align: middle; padding: .75rem .9rem; }
+.table-success { --bs-table-bg: #e3f0e1; }
+.table-danger { --bs-table-bg: #fde7e4; }
+
+/* ---------- Badges en meldingen ---------- */
+.badge { border-radius: 999px; font-weight: 600; padding: .45em .85em; }
+.alert { border: 0; border-radius: 14px; box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
+
+/* ---------- Pakket: categorietegels (groen = aanwezig, rood = ontbreekt) ---------- */
+.cat-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+.cat {
+    border-radius: 16px; padding: .85rem 1rem; font-weight: 600;
+    transition: transform .2s ease;
+    transform: perspective(700px) rotateX(0);
+}
+.cat:hover { transform: perspective(700px) rotateX(6deg) translateY(-3px); }
+.cat small { display: block; font-weight: 400; opacity: .8; }
+.cat-ok { background: #e3f0e1; color: var(--vb-donker); box-shadow: 0 4px 0 #9cc79a; }
+.cat-mist { background: #fde7e4; color: #9b2c1f; box-shadow: 0 4px 0 #f0a89c; }
+@media (max-width: 576px) { .cat-raster { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Inloggen: twee vlakken ---------- */
+.login-scherm { display: flex; border-radius: 24px; overflow: hidden; box-shadow: var(--vb-schaduw-hoog); background: #fff; max-width: 980px; margin: 3vh auto; }
+.login-paneel { flex: 1 1 50%; background: var(--vb-donker); color: #fff; padding: 3rem; box-shadow: inset -8px 0 0 #124417; }
+.login-paneel h2 { font-size: 2rem; line-height: 1.15; }
+.login-paneel p { color: #cfe3cf; }
+.login-formulier { flex: 1 1 50%; padding: 3rem; transform: perspective(1100px) rotateX(0); }
+/* Op een telefoon verbergt login.php het groene vlak (d-none d-md-flex) */
 .login-kaart { max-width: 420px; margin: 6vh auto; }
-.table td, .table th { vertical-align: middle; }
+
+/* Liever geen beweging? Dan zetten we de animaties uit. */
+@media (prefers-reduced-motion: reduce) {
+    .tegel, .cat, .btn { transition: none; }
+    .tegel:hover, .cat:hover { transform: none; }
+}
+
+/* Afdrukken: geen schaduwen op papier */
+@media print {
+    body { background: #fff; }
+    .card, .table, .btn { box-shadow: none !important; }
+}

@@ -1,6 +1,7 @@
 <?php
 // Eis 6: producten aan een pakket toevoegen of verwijderen
 // Eis 8: controle of het pakket compleet is (uit iedere categorie een product)
+// Dag 3: wensen-check, houdbaarheid bij product kiezen, link naar paklijst/sticker
 require_once __DIR__ . '/includes/auth.php';
 $g = vereis_rol([ROL_MAGAZIJN]);
 
@@ -29,9 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare('SELECT naam, voorraad FROM product WHERE id = ? AND actief = 1 FOR UPDATE');
             $stmt->execute([$product_id]);
             $prod = $stmt->fetch();
+            $conflict = $prod ? niet_geschikt_voor($product_id, (int)$pakket['klant_id']) : [];
             if (!$prod || $prod['voorraad'] < $aantal) {
                 $pdo->rollBack();
                 melding('Niet genoeg voorraad' . ($prod ? ' (nog ' . $prod['voorraad'] . ' over)' : '') . '.', 'danger');
+            } elseif ($conflict && !isset($_POST['toch_toevoegen'])) {
+                // Dag 3: product past niet bij de wensen van de klant; alleen toevoegen als de medewerker dat bewust bevestigt
+                $pdo->rollBack();
+                melding($prod['naam'] . ' past niet bij de wens(en) van de klant: ' . implode(', ', $conflict)
+                        . '. Kies een ander product, of vink "Toch toevoegen" aan als je zeker weet dat het mag.', 'danger');
             } else {
                 $pdo->prepare('INSERT INTO pakket_product (pakket_id, product_id, aantal) VALUES (?, ?, ?)
                                ON DUPLICATE KEY UPDATE aantal = aantal + VALUES(aantal)')->execute([$id, $product_id, $aantal]);
@@ -68,14 +75,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Inhoud per categorie, ook lege categorieën (eis 8)
+// Dag 3: per product ook of het botst met een wens van de klant
 $stmt = db()->prepare(
-    'SELECT c.id AS categorie_id, c.naam AS categorie, p.id AS product_id, p.naam, p.eenheid, pp.aantal
+    'SELECT c.id AS categorie_id, c.naam AS categorie, p.id AS product_id, p.naam, p.eenheid, pp.aantal,
+            (SELECT GROUP_CONCAT(w.naam SEPARATOR ", ") FROM product_niet_geschikt png
+               JOIN klant_wens kw ON kw.wens_id = png.wens_id AND kw.klant_id = ?
+               JOIN wens w ON w.id = png.wens_id
+              WHERE png.product_id = p.id) AS conflict
      FROM categorie c
      LEFT JOIN (pakket_product pp JOIN product p ON p.id = pp.product_id)
             ON p.categorie_id = c.id AND pp.pakket_id = ?
      ORDER BY c.id, p.naam'
 );
-$stmt->execute([$id]);
+$stmt->execute([$pakket['klant_id'], $id]);
 $per_categorie = [];
 foreach ($stmt->fetchAll() as $r) {
     $per_categorie[$r['categorie_id']]['naam'] = $r['categorie'];
@@ -89,8 +101,22 @@ $stmt = db()->prepare('SELECT w.naam, kw.toelichting FROM klant_wens kw JOIN wen
 $stmt->execute([$pakket['klant_id']]);
 $wensen = $stmt->fetchAll();
 
-$producten = db()->query('SELECT p.id, p.naam, p.voorraad, c.naam AS categorie FROM product p JOIN categorie c ON c.id = p.categorie_id
-                          WHERE p.actief = 1 AND p.voorraad > 0 ORDER BY c.id, p.naam')->fetchAll();
+// Dag 3: producten met de eerstvolgende houdbaarheidsdatum (THT) uit de leveringen,
+// en of het product past bij de wensen van deze klant. Binnen een categorie staat wat het eerst over datum gaat bovenaan.
+$stmt = db()->prepare(
+    'SELECT p.id, p.naam, p.voorraad, c.naam AS categorie,
+            (SELECT MIN(lv.houdbaar_tot) FROM levering lv WHERE lv.product_id = p.id AND lv.houdbaar_tot >= CURDATE()) AS tht,
+            (SELECT GROUP_CONCAT(w.naam SEPARATOR ", ") FROM product_niet_geschikt png
+               JOIN klant_wens kw ON kw.wens_id = png.wens_id AND kw.klant_id = ?
+               JOIN wens w ON w.id = png.wens_id
+              WHERE png.product_id = p.id) AS conflict
+     FROM product p JOIN categorie c ON c.id = p.categorie_id
+     WHERE p.actief = 1 AND p.voorraad > 0
+     ORDER BY c.id, conflict IS NOT NULL, tht IS NULL, tht, p.naam'
+);
+$stmt->execute([$pakket['klant_id']]);
+$producten = $stmt->fetchAll();
+$binnenkort = date('Y-m-d', strtotime('+7 days'));
 
 $paginatitel = 'Pakket ' . $pakket['pakketnummer'];
 require __DIR__ . '/includes/header.php';
@@ -99,6 +125,7 @@ require __DIR__ . '/includes/header.php';
 <div class="d-flex justify-content-between align-items-center my-2 flex-wrap gap-2">
     <h1 class="h3 mb-0">Pakket <?= e($pakket['pakketnummer']) ?></h1>
     <div>
+        <a class="btn btn-sm btn-outline-secondary me-2" href="pakket_print.php?id=<?= $id ?>" target="_blank">Paklijst en sticker afdrukken</a>
         <?php if ($compleet): ?><span class="badge bg-success fs-6">Compleet</span>
         <?php else: ?><span class="badge bg-danger fs-6">Niet compleet: <?= count($ontbrekend) ?> categorie(ën) ontbreken</span><?php endif; ?>
         <span class="badge bg-secondary fs-6"><?= e(str_replace('_', ' ', $pakket['status'])) ?></span>
@@ -126,13 +153,18 @@ require __DIR__ . '/includes/header.php';
                 <option value="">Kies...</option>
                 <?php $huidige_cat = null; foreach ($producten as $p): ?>
                     <?php if ($p['categorie'] !== $huidige_cat): ?><?= $huidige_cat !== null ? '</optgroup>' : '' ?><optgroup label="<?= e($p['categorie']) ?>"><?php $huidige_cat = $p['categorie']; endif; ?>
-                    <option value="<?= $p['id'] ?>"><?= e($p['naam']) ?> (voorraad <?= (int)$p['voorraad'] ?>)</option>
+                    <option value="<?= $p['id'] ?>" <?= $p['conflict'] ? 'class="text-danger"' : '' ?>><?= $p['conflict'] ? '⚠ ' : '' ?><?= e($p['naam']) ?> (voorraad <?= (int)$p['voorraad'] ?><?= $p['tht'] ? ', THT ' . datum_nl($p['tht']) . ($p['tht'] <= $binnenkort ? ' - bijna over datum!' : '') : '' ?>)<?= $p['conflict'] ? ' - niet voor: ' . e($p['conflict']) : '' ?></option>
                 <?php endforeach; ?><?= $huidige_cat !== null ? '</optgroup>' : '' ?>
             </select>
             <div class="input-group">
                 <input class="form-control" type="number" name="aantal" min="1" value="1" required>
                 <button class="btn btn-vb">Toevoegen</button>
             </div>
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="toch_toevoegen" id="toch">
+                <label class="form-check-label small" for="toch">Toch toevoegen als het product niet past bij een wens (⚠)</label>
+            </div>
+            <div class="form-text">Binnen elke categorie staat bovenaan wat het eerst over datum gaat (THT).</div>
         </form>
         <form method="post">
             <?= csrf_veld() ?><input type="hidden" name="actie" value="gereed">
@@ -149,9 +181,9 @@ require __DIR__ . '/includes/header.php';
                 <?php if (!$c['producten']): ?>
                     <tr class="table-danger"><td><?= e($c['naam']) ?></td><td colspan="3" class="fst-italic">ontbreekt</td></tr>
                 <?php else: foreach ($c['producten'] as $i => $p): ?>
-                    <tr class="table-success">
+                    <tr class="<?= $p['conflict'] ? 'table-warning' : 'table-success' ?>">
                         <td><?= $i === 0 ? e($c['naam']) : '' ?></td>
-                        <td><?= e($p['naam']) ?></td>
+                        <td><?= e($p['naam']) ?><?= $p['conflict'] ? ' <span class="badge bg-warning text-dark">⚠ niet voor: ' . e($p['conflict']) . '</span>' : '' ?></td>
                         <td><?= (int)$p['aantal'] ?> <?= e($p['eenheid']) ?></td>
                         <td class="text-end">
                             <?php if ($bewerkbaar): ?>

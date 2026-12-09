@@ -129,3 +129,14 @@ function controleer_wachtwoord(string $wachtwoord, string $herhaling): ?string
     if ($wachtwoord !== $herhaling) return 'De twee wachtwoorden zijn niet gelijk.';
     return null;
 }
+
+/** Dag 3, wensen-check: namen van de wensen van een klant waarvoor een product niet geschikt is. */
+function niet_geschikt_voor(int $product_id, int $klant_id): array
+{
+    $stmt = db()->prepare('SELECT w.naam FROM product_niet_geschikt png
+                           JOIN klant_wens kw ON kw.wens_id = png.wens_id AND kw.klant_id = ?
+                           JOIN wens w ON w.id = png.wens_id
+                           WHERE png.product_id = ? ORDER BY w.naam');
+    $stmt->execute([$klant_id, $product_id]);
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+}

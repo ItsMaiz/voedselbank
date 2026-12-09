@@ -8,7 +8,9 @@
 4. Kies het bestand `voedselbank.sql` en klik op **Importeren**.
 5. Links verschijnt de database `voedselbank` met alle tabellen, views en testdata.
 
-`voedselbank.sql` = `01_schema.sql` + `02_testdata.sql` + `03_planning.sql` in één bestand. Let op: het script verwijdert een bestaande database `voedselbank` en maakt hem opnieuw aan, dus importeer opnieuw om terug te gaan naar de schone testdata.
+`voedselbank.sql` = `01_schema.sql` + `02_testdata.sql` + `03_planning.sql` + `04_dag3_wensen.sql` in één bestand (voor een nieuwe installatie).
+
+**Al een database?** Importeer dan alleen `04_dag3_wensen.sql`. Dat voegt de tabel `product_niet_geschikt` en testdata toe zonder bestaande gegevens te wissen. Let op: het script verwijdert een bestaande database `voedselbank` en maakt hem opnieuw aan, dus importeer opnieuw om terug te gaan naar de schone testdata.
 
 ## Testaccounts (wachtwoord: `Welkom123!`)
 
@@ -32,6 +34,7 @@
 | 7 Klanten die deze week nog een pakket nodig hebben | query hieronder |
 | 8 Pakket compleet (uit elke categorie een product) | view `v_pakket_compleetheid` |
 | Gemeenschappelijk: planning | `functie`, `gebruiker_functie`, `beschikbaarheid`, `planning` (`03_planning.sql`) |
+| Dag 3: wensen-check | `product_niet_geschikt` (`04_dag3_wensen.sql`) |
 | 13 Rollen | `rol`, `gebruiker.rol_id` |
 | 14 Versleutelde wachtwoorden | `gebruiker.wachtwoord_hash` (PHP `password_hash`, bcrypt) |
 | 15 AVG | geen BSN/ID-nummer opgeslagen, alleen wat nodig is; `uitgeschreven_op` voor bewaartermijn |

@@ -31,6 +31,9 @@ Iedereen kan via het menu **Planning** zijn beschikbaarheid opgeven, zijn rooste
 | 7 Klanten die deze week nog een pakket nodig hebben | `weekoverzicht.php` |
 | 8 Pakket compleet | `pakket.php`: ontbrekende categorieën in rood; "gereed melden" kan pas als alle 9 categorieën erin zitten |
 | Gemeenschappelijk: beschikbaarheid en planning | `beschikbaarheid.php` (beschikbaarheid + functievoorkeur), `mijn_rooster.php`, `planning.php` (totale planning), `dag_planning.php` (management plant in), `functies.php` (functies toevoegen/splitsen) |
+| Dag 3: wensen-check | `pakket.php` waarschuwt (⚠) als een product niet past bij de wensen van de klant; alleen toevoegen met "Toch toevoegen". Kenmerken per product in `product_wensen.php` (magazijn) |
+| Dag 3: houdbaarheid | `pakket.php`: per categorie eerst de producten met de vroegste THT, "bijna over datum" binnen 7 dagen |
+| Dag 3: sticker en paklijst | `pakket_print.php` (knop "Paklijst en sticker afdrukken" op het pakket) |
 | 13 Rollen | `includes/auth.php` (`vereis_rol`), menu per rol, anders foutmelding 403. Management maakt gebruikers aan en geeft ze een rol in `gebruikers.php` / `gebruiker_form.php` |
 | 14 Wachtwoorden versleuteld | `password_hash` / `password_verify` in `login.php`, `gebruiker_form.php` en `wachtwoord.php` (eigen wachtwoord wijzigen via je naam rechtsboven). Eisen: min. 8 tekens, letter en cijfer |
 | 15 AVG | alleen noodzakelijke gegevens, geen BSN; toegang per rol; uitlogknop |
