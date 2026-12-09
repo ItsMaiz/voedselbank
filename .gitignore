@@ -3,3 +3,6 @@
 Thumbs.db
 ~$*.docx
 *.zip
+
+# Documentatie houden we elk zelf bij, buiten de repository
+documentatie/

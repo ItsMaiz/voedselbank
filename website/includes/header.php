@@ -34,6 +34,7 @@ function nav_link(string $bestand, string $label, string $huidige): string
                 <?php elseif ($g['rol'] === ROL_MAGAZIJN): ?>
                     <?= nav_link('pakketten.php', 'Pakketten', $huidige) ?>
                     <?= nav_link('weekoverzicht.php', 'Weekoverzicht', $huidige) ?>
+                    <?= nav_link('product_wensen.php', 'Productkenmerken', $huidige) ?>
                 <?php endif; ?>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle<?= in_array($huidige, ['beschikbaarheid.php','mijn_rooster.php','planning.php','dag_planning.php','functies.php']) ? ' active' : '' ?>" href="#" data-bs-toggle="dropdown">Planning</a>
