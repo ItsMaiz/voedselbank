@@ -117,6 +117,7 @@ $stmt = db()->prepare(
 $stmt->execute([$pakket['klant_id']]);
 $producten = $stmt->fetchAll();
 $binnenkort = date('Y-m-d', strtotime('+7 days'));
+$over_datum = tel_over_datum(); // Dag 4: waarschuwing als er nog producten over datum in de voorraad staan
 
 $paginatitel = 'Pakket ' . $pakket['pakketnummer'];
 require __DIR__ . '/includes/header.php';
@@ -131,6 +132,10 @@ require __DIR__ . '/includes/header.php';
         <span class="badge bg-secondary fs-6"><?= e(str_replace('_', ' ', $pakket['status'])) ?></span>
     </div>
 </div>
+
+<?php if ($over_datum): ?>
+    <div class="alert alert-warning py-2">Let op: er <?= $over_datum === 1 ? 'staat 1 levering' : 'staan ' . $over_datum . ' leveringen' ?> over datum nog in de voorraad. <a href="houdbaarheid.php">Haal die eerst uit de voorraad</a>, zodat je geen product over datum in een pakket doet.</div>
+<?php endif; ?>
 
 <div class="row g-4">
     <div class="col-lg-4">
@@ -174,6 +179,13 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </div>
     <div class="col-lg-8">
+        <!-- Dag 3 (ontwerp): in één oogopslag welke categorieën al in het pakket zitten -->
+        <div class="cat-raster">
+            <?php foreach ($per_categorie as $c): $aantal = count($c['producten']); ?>
+                <div class="cat <?= $aantal ? 'cat-ok' : 'cat-mist' ?>"><?= e($c['naam']) ?><small><?= $aantal ? $aantal . ' product' . ($aantal > 1 ? 'en' : '') : 'ontbreekt nog' ?></small></div>
+            <?php endforeach; ?>
+        </div>
+        <div class="table-responsive"><!-- Dag 4: op een telefoon schuift alleen de tabel, niet de hele pagina -->
         <table class="table bg-white">
             <thead><tr><th>Categorie</th><th>Product</th><th>Aantal</th><th></th></tr></thead>
             <tbody>
@@ -196,6 +208,7 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

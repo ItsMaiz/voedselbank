@@ -140,3 +140,19 @@ function niet_geschikt_voor(int $product_id, int $klant_id): array
     $stmt->execute([$klant_id, $product_id]);
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
+
+// Dag 4: houdbaarheid. Een levering is over datum als de houdbaarheidsdatum (THT) voor vandaag ligt.
+// Er wordt met de datum van vandaag gerekend, dus dit is elke dag vanzelf bijgewerkt.
+// Geeft het aantal leveringen dat over datum is en nog niet uit de voorraad is gehaald.
+// Geeft 0 als 05_dag4_houdbaarheid.sql nog niet is geimporteerd, zodat de rest van de site blijft werken.
+function tel_over_datum(): int
+{
+    try {
+        return (int)db()->query(
+            'SELECT COUNT(*) FROM levering lv JOIN product p ON p.id = lv.product_id
+             WHERE lv.houdbaar_tot < CURDATE() AND lv.afgeboekt_op IS NULL AND p.actief = 1'
+        )->fetchColumn();
+    } catch (PDOException $ex) {
+        return 0;
+    }
+}

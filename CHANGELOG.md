@@ -30,3 +30,18 @@
 - Alleen opmaak: geen wijziging in de database of in de werking
 - Wireframes bijgewerkt naar het nieuwe ontwerp (versie 2) en nieuw wireframe 09 Productkenmerken
 - Inlogscherm: groene vlak wordt op een telefoon nu echt verborgen
+
+## v4-dag4 (donderdag 10 december 2026)
+- Nieuwe pagina Houdbaarheid voor de magazijnmedewerker: elke dag vanzelf bijgewerkte lijst van leveringen die over datum zijn en van leveringen die binnen 7 dagen over datum gaan
+- Over datum uit de voorraad halen: de medewerker vult in hoeveel er nog lag; de voorraad gaat omlaag en er wordt bewaard hoeveel, wanneer en door wie
+- Seintje met het aantal leveringen over datum in het menu, op de startpagina en bij het vullen van een pakket
+- Database: los importbestand `05_dag4_houdbaarheid.sql` (drie nieuwe kolommen in `levering`), ERD bijgewerkt
+- Testen: testprotocol met 48 testgevallen (stappen en verwacht resultaat per testgeval) uitgevoerd, allemaal geslaagd
+- Bij het testen gevonden en opgelost: op een telefoon schoof de pagina van een pakket opzij; het menu klapt nu eerder in op een smal scherm
+- Testrapport met bevindingen en een conclusie per functionaliteit in het portfolio
+- Diagrammen: use case diagram en activiteitendiagram (map `diagrammen/`)
+- Documentatie bijgewerkt aan de hand van het beoordelingsformulier: onderbouwing van keuzes, kwaliteit van de code, verbetervoorstellen
+
+## v5-dag5 (vrijdag 11 december 2026)
+- Presentatie van het eindresultaat
+- Reflectie en eindversie van het portfolio
