@@ -141,6 +141,15 @@ function niet_geschikt_voor(int $product_id, int $klant_id): array
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
+// Dag 5: baby-check. Is de kolom product.alleen_baby er al (06_dag5_babyproducten.sql geimporteerd)?
+// Zo niet, dan blijft de site gewoon werken zonder de baby-check.
+function baby_check_aan(): bool
+{
+    static $aan = null;
+    if ($aan === null) $aan = (bool)db()->query("SHOW COLUMNS FROM product LIKE 'alleen_baby'")->fetch();
+    return $aan;
+}
+
 // Dag 4: houdbaarheid. Een levering is over datum als de houdbaarheidsdatum (THT) voor vandaag ligt.
 // Er wordt met de datum van vandaag gerekend, dus dit is elke dag vanzelf bijgewerkt.
 // Geeft het aantal leveringen dat over datum is en nog niet uit de voorraad is gehaald.

@@ -35,6 +35,7 @@ Iedereen kan via het menu **Planning** zijn beschikbaarheid opgeven, zijn rooste
 | Dag 3: houdbaarheid | `pakket.php`: per categorie eerst de producten met de vroegste THT, "bijna over datum" binnen 7 dagen |
 | Dag 3: sticker en paklijst | `pakket_print.php` (knop "Paklijst en sticker afdrukken" op het pakket) |
 | Dag 4: over datum | `houdbaarheid.php` (magazijn): elke dag bijgewerkte lijst van leveringen die over datum zijn of binnen 7 dagen over datum gaan; over datum boek je daar uit de voorraad. Eerst `database/05_dag4_houdbaarheid.sql` importeren |
+| Dag 5: baby-check | `pakket.php`: babyproducten (luiers, babyvoeding) krijgen een ⚠ bij een gezin zonder baby en kunnen alleen met "Toch toevoegen" in het pakket; bij een gezin met een baby staat een melding als er nog geen babyproduct in zit. Aanvinken per product in `product_wensen.php`. Eerst `database/06_dag5_babyproducten.sql` importeren |
 | 13 Rollen | `includes/auth.php` (`vereis_rol`), menu per rol, anders foutmelding 403. Management maakt gebruikers aan en geeft ze een rol in `gebruikers.php` / `gebruiker_form.php` |
 | 14 Wachtwoorden versleuteld | `password_hash` / `password_verify` in `login.php`, `gebruiker_form.php` en `wachtwoord.php` (eigen wachtwoord wijzigen via je naam rechtsboven). Eisen: min. 8 tekens, letter en cijfer |
 | 15 AVG | alleen noodzakelijke gegevens, geen BSN; toegang per rol; uitlogknop |

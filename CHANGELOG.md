@@ -43,5 +43,11 @@
 - Documentatie bijgewerkt aan de hand van het beoordelingsformulier: onderbouwing van keuzes, kwaliteit van de code, verbetervoorstellen
 
 ## v5-dag5 (vrijdag 11 december 2026)
+- Baby-check: producten die alleen voor gezinnen met een baby zijn (luiers, babyvoeding) krijgen bij een gezin zonder baby een waarschuwing (⚠) en kunnen alleen met "Toch toevoegen" in het pakket
+- Bij een gezin met een baby staat een melding zolang er nog geen babyproduct in het pakket zit
+- Productkenmerken: nieuwe kolom "Alleen voor gezin met baby" om babyproducten aan te vinken
+- Eis 8 is niet veranderd: uit elke categorie moet nog steeds een product in het pakket
+- Database: los importbestand `06_dag5_babyproducten.sql` (kolom `alleen_baby` in `product`), ERD bijgewerkt
+- Testen: testprotocol uitgebreid naar 53 testgevallen en helemaal opnieuw uitgevoerd, allemaal geslaagd
 - Presentatie van het eindresultaat
 - Reflectie en eindversie van het portfolio

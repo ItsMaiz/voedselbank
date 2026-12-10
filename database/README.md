@@ -14,6 +14,8 @@
 
 **Dag 4:** importeer daarna ook `05_dag4_houdbaarheid.sql` (ook bij een nieuwe installatie, na `voedselbank.sql`). Dat voegt drie kolommen toe aan de tabel `levering` voor de pagina Houdbaarheid. Er wordt niets gewist en je mag het bestand vaker importeren.
 
+**Dag 5:** importeer ook `06_dag5_babyproducten.sql`. Dat voegt de kolom `alleen_baby` toe aan de tabel `product` en zet die aan voor de luiers en de babyvoeding. Er wordt niets gewist en je mag het bestand vaker importeren.
+
 ## Testaccounts (wachtwoord: `Welkom123!`)
 
 | E-mail | Rol |
@@ -38,6 +40,7 @@
 | Gemeenschappelijk: planning | `functie`, `gebruiker_functie`, `beschikbaarheid`, `planning` (`03_planning.sql`) |
 | Dag 3: wensen-check | `product_niet_geschikt` (`04_dag3_wensen.sql`) |
 | Dag 4: over datum uit de voorraad | `levering.afgeboekt_aantal`, `afgeboekt_op`, `afgeboekt_door` (`05_dag4_houdbaarheid.sql`) |
+| Dag 5: baby-check | `product.alleen_baby` (`06_dag5_babyproducten.sql`) |
 | 13 Rollen | `rol`, `gebruiker.rol_id` |
 | 14 Versleutelde wachtwoorden | `gebruiker.wachtwoord_hash` (PHP `password_hash`, bcrypt) |
 | 15 AVG | geen BSN/ID-nummer opgeslagen, alleen wat nodig is; `uitgeschreven_op` voor bewaartermijn |
