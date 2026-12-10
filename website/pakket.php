@@ -27,13 +27,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             melding('Kies een product en een aantal van 1 of meer.', 'danger');
         } else {
             $pdo->beginTransaction();
-            $stmt = $pdo->prepare('SELECT naam, voorraad FROM product WHERE id = ? AND actief = 1 FOR UPDATE');
+            $stmt = $pdo->prepare('SELECT naam, voorraad, ' . (baby_check_aan() ? 'alleen_baby' : '0') . ' AS alleen_baby FROM product WHERE id = ? AND actief = 1 FOR UPDATE');
             $stmt->execute([$product_id]);
             $prod = $stmt->fetch();
             $conflict = $prod ? niet_geschikt_voor($product_id, (int)$pakket['klant_id']) : [];
             if (!$prod || $prod['voorraad'] < $aantal) {
                 $pdo->rollBack();
                 melding('Niet genoeg voorraad' . ($prod ? ' (nog ' . $prod['voorraad'] . ' over)' : '') . '.', 'danger');
+            } elseif ($prod['alleen_baby'] && !$pakket['aantal_babys'] && !isset($_POST['toch_toevoegen'])) {
+                // Dag 5: babyproduct (luiers, babyvoeding) bij een gezin zonder baby; alleen toevoegen als de medewerker dat bewust bevestigt
+                $pdo->rollBack();
+                melding($prod['naam'] . ' is alleen voor gezinnen met een baby en dit gezin heeft geen baby. '
+                        . 'Kies een ander product, of vink "Toch toevoegen" aan als je zeker weet dat het mag.', 'danger');
             } elseif ($conflict && !isset($_POST['toch_toevoegen'])) {
                 // Dag 3: product past niet bij de wensen van de klant; alleen toevoegen als de medewerker dat bewust bevestigt
                 $pdo->rollBack();
@@ -77,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Inhoud per categorie, ook lege categorieën (eis 8)
 // Dag 3: per product ook of het botst met een wens van de klant
 $stmt = db()->prepare(
-    'SELECT c.id AS categorie_id, c.naam AS categorie, p.id AS product_id, p.naam, p.eenheid, pp.aantal,
+    'SELECT c.id AS categorie_id, c.naam AS categorie, p.id AS product_id, p.naam, p.eenheid, pp.aantal, ' . (baby_check_aan() ? 'p.alleen_baby' : '0') . ' AS alleen_baby,
             (SELECT GROUP_CONCAT(w.naam SEPARATOR ", ") FROM product_niet_geschikt png
                JOIN klant_wens kw ON kw.wens_id = png.wens_id AND kw.klant_id = ?
                JOIN wens w ON w.id = png.wens_id
@@ -92,8 +97,15 @@ $per_categorie = [];
 foreach ($stmt->fetchAll() as $r) {
     $per_categorie[$r['categorie_id']]['naam'] = $r['categorie'];
     $per_categorie[$r['categorie_id']]['producten'] ??= [];
-    if ($r['product_id']) $per_categorie[$r['categorie_id']]['producten'][] = $r;
+    if ($r['product_id']) {
+        // Dag 5: een babyproduct bij een gezin zonder baby krijgt dezelfde gele waarschuwing als een wens
+        if ($r['alleen_baby'] && !$pakket['aantal_babys']) $r['conflict'] = trim($r['conflict'] . ', gezin zonder baby', ', ');
+        if ($r['alleen_baby']) $babyproduct_aanwezig = true;
+        $per_categorie[$r['categorie_id']]['producten'][] = $r;
+    }
 }
+// Dag 5: bij een gezin met een baby hoort een babyproduct in het pakket
+$baby_ontbreekt = baby_check_aan() && $pakket['aantal_babys'] > 0 && empty($babyproduct_aanwezig);
 $ontbrekend = array_filter($per_categorie, fn($c) => !$c['producten']);
 $compleet = !$ontbrekend;
 
@@ -104,7 +116,7 @@ $wensen = $stmt->fetchAll();
 // Dag 3: producten met de eerstvolgende houdbaarheidsdatum (THT) uit de leveringen,
 // en of het product past bij de wensen van deze klant. Binnen een categorie staat wat het eerst over datum gaat bovenaan.
 $stmt = db()->prepare(
-    'SELECT p.id, p.naam, p.voorraad, c.naam AS categorie,
+    'SELECT p.id, p.naam, p.voorraad, c.naam AS categorie, ' . (baby_check_aan() ? 'p.alleen_baby' : '0') . ' AS alleen_baby,
             (SELECT MIN(lv.houdbaar_tot) FROM levering lv WHERE lv.product_id = p.id AND lv.houdbaar_tot >= CURDATE()) AS tht,
             (SELECT GROUP_CONCAT(w.naam SEPARATOR ", ") FROM product_niet_geschikt png
                JOIN klant_wens kw ON kw.wens_id = png.wens_id AND kw.klant_id = ?
@@ -116,7 +128,15 @@ $stmt = db()->prepare(
 );
 $stmt->execute([$pakket['klant_id']]);
 $producten = $stmt->fetchAll();
+// Dag 5: babyproducten bij een gezin zonder baby krijgen een waarschuwing en staan onderaan in hun categorie
+foreach ($producten as &$p) {
+    if ($p['alleen_baby'] && !$pakket['aantal_babys']) $p['conflict'] = trim($p['conflict'] . ', gezin zonder baby', ', ');
+}
+unset($p);
+$volgorde = array_flip(array_values(array_unique(array_column($producten, 'categorie'))));
+usort($producten, fn($a, $b) => [$volgorde[$a['categorie']], (bool)$a['conflict']] <=> [$volgorde[$b['categorie']], (bool)$b['conflict']]); // stabiel: THT-volgorde blijft
 $binnenkort = date('Y-m-d', strtotime('+7 days'));
+$over_datum = tel_over_datum(); // Dag 4: waarschuwing als er nog producten over datum in de voorraad staan
 
 $paginatitel = 'Pakket ' . $pakket['pakketnummer'];
 require __DIR__ . '/includes/header.php';
@@ -132,6 +152,10 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
+<?php if ($over_datum): ?>
+    <div class="alert alert-warning py-2">Let op: er <?= $over_datum === 1 ? 'staat 1 levering' : 'staan ' . $over_datum . ' leveringen' ?> over datum nog in de voorraad. <a href="houdbaarheid.php">Haal die eerst uit de voorraad</a>, zodat je geen product over datum in een pakket doet.</div>
+<?php endif; ?>
+
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card card-body bg-white mb-3">
@@ -139,6 +163,9 @@ require __DIR__ . '/includes/header.php';
             <p class="mb-1 fw-bold"><?= e($pakket['gezinsnaam']) ?></p>
             <p class="mb-1 small"><?= (int)$pakket['aantal_volwassenen'] ?> volwassene(n), <?= (int)$pakket['aantal_kinderen'] ?> kind(eren), <?= (int)$pakket['aantal_babys'] ?> baby('s)</p>
             <p class="mb-1 small">Samenstellen: <?= datum_nl($pakket['samenstel_datum']) ?> &middot; Uitgifte: <?= datum_nl($pakket['uitgifte_datum']) ?></p>
+            <?php if ($baby_ontbreekt): ?>
+                <div class="alert alert-info small mb-0 mt-2"><strong>Dit gezin heeft een baby.</strong> Er zit nog geen babyproduct (luiers of babyvoeding) in het pakket.</div>
+            <?php endif; ?>
             <?php if ($wensen): ?>
                 <div class="alert alert-warning small mb-0 mt-2"><strong>Let op, wensen:</strong>
                     <ul class="mb-0"><?php foreach ($wensen as $w): ?><li><?= e($w['naam']) ?><?= $w['toelichting'] ? ': ' . e($w['toelichting']) : '' ?></li><?php endforeach; ?></ul>
@@ -162,7 +189,7 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div class="form-check mt-2">
                 <input class="form-check-input" type="checkbox" name="toch_toevoegen" id="toch">
-                <label class="form-check-label small" for="toch">Toch toevoegen als het product niet past bij een wens (⚠)</label>
+                <label class="form-check-label small" for="toch">Toch toevoegen als het product niet past bij een wens of bij het gezin (⚠)</label>
             </div>
             <div class="form-text">Binnen elke categorie staat bovenaan wat het eerst over datum gaat (THT).</div>
         </form>
@@ -174,6 +201,13 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </div>
     <div class="col-lg-8">
+        <!-- Dag 3 (ontwerp): in één oogopslag welke categorieën al in het pakket zitten -->
+        <div class="cat-raster">
+            <?php foreach ($per_categorie as $c): $aantal = count($c['producten']); ?>
+                <div class="cat <?= $aantal ? 'cat-ok' : 'cat-mist' ?>"><?= e($c['naam']) ?><small><?= $aantal ? $aantal . ' product' . ($aantal > 1 ? 'en' : '') : 'ontbreekt nog' ?></small></div>
+            <?php endforeach; ?>
+        </div>
+        <div class="table-responsive"><!-- Dag 4: op een telefoon schuift alleen de tabel, niet de hele pagina -->
         <table class="table bg-white">
             <thead><tr><th>Categorie</th><th>Product</th><th>Aantal</th><th></th></tr></thead>
             <tbody>
@@ -196,6 +230,7 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

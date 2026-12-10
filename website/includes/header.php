@@ -14,16 +14,20 @@ function nav_link(string $bestand, string $label, string $huidige): string
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($paginatitel ?? 'Voedselbank') ?> - Voedselbank Geldermalsen</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link href="css/stijl.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-vb mb-4">
+<nav class="navbar navbar-expand-xl navbar-dark bg-vb mb-4" data-bs-theme="dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">Voedselbank Geldermalsen</a>
+        <a class="navbar-brand d-flex align-items-center" href="index.php">
+            <span class="logo-blok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
+            Voedselbank Geldermalsen</a>
         <?php if ($g): ?>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto flex-wrap">
                 <?php if ($g['rol'] === ROL_MANAGEMENT): ?>
                     <?= nav_link('producten.php', 'Producten', $huidige) ?>
                     <?= nav_link('leveranciers.php', 'Leveranciers', $huidige) ?>
@@ -35,6 +39,8 @@ function nav_link(string $bestand, string $label, string $huidige): string
                     <?= nav_link('pakketten.php', 'Pakketten', $huidige) ?>
                     <?= nav_link('weekoverzicht.php', 'Weekoverzicht', $huidige) ?>
                     <?= nav_link('product_wensen.php', 'Productkenmerken', $huidige) ?>
+                    <?php $over_datum = tel_over_datum(); ?>
+                    <?= nav_link('houdbaarheid.php', '<span class="text-nowrap">Houdbaarheid' . ($over_datum ? ' <span class="badge text-bg-warning">' . $over_datum . '</span>' : '') . '</span>', $huidige) ?>
                 <?php endif; ?>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle<?= in_array($huidige, ['beschikbaarheid.php','mijn_rooster.php','planning.php','dag_planning.php','functies.php']) ? ' active' : '' ?>" href="#" data-bs-toggle="dropdown">Planning</a>
@@ -49,7 +55,7 @@ function nav_link(string $bestand, string $label, string $huidige): string
                     </ul>
                 </li>
             </ul>
-            <a class="navbar-text me-3 text-decoration-none" href="wachtwoord.php" title="Wachtwoord wijzigen"><?= e($g['naam']) ?> (<?= e($g['rol']) ?>)</a>
+            <a class="navbar-text me-3 text-decoration-none text-nowrap" href="wachtwoord.php" title="Wachtwoord wijzigen"><?= e($g['naam']) ?> <span class="d-xl-none d-xxl-inline">(<?= e($g['rol']) ?>)</span></a>
             <a class="btn btn-outline-light btn-sm" href="logout.php">Uitloggen</a>
         </div>
         <?php endif; ?>
