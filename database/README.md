@@ -11,11 +11,9 @@
 `voedselbank.sql` = `01_schema.sql` + `02_testdata.sql` + `03_planning.sql` + `04_dag3_wensen.sql` in één bestand (voor een nieuwe installatie).
 
 **Al een database?** Importeer dan alleen `04_dag3_wensen.sql`. Dat voegt de tabel `product_niet_geschikt` en testdata toe zonder bestaande gegevens te wissen. Let op: het script verwijdert een bestaande database `voedselbank` en maakt hem opnieuw aan, dus importeer opnieuw om terug te gaan naar de schone testdata.
-
 **Dag 4:** importeer daarna ook `05_dag4_houdbaarheid.sql` (ook bij een nieuwe installatie, na `voedselbank.sql`). Dat voegt drie kolommen toe aan de tabel `levering` voor de pagina Houdbaarheid. Er wordt niets gewist en je mag het bestand vaker importeren.
 
 **Dag 5:** importeer ook `06_dag5_babyproducten.sql`. Dat voegt de kolom `alleen_baby` toe aan de tabel `product` en zet die aan voor de luiers en de babyvoeding. Er wordt niets gewist en je mag het bestand vaker importeren.
-
 ## Testaccounts (wachtwoord: `Welkom123!`)
 
 | E-mail | Rol |
