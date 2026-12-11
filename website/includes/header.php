@@ -18,7 +18,7 @@ function nav_link(string $bestand, string $label, string $huidige): string
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link href="css/stijl.css" rel="stylesheet">
 </head>
-<body>
+<body<?= $g && $g['rol'] === ROL_MANAGEMENT ? ' class="manager"' : '' ?>>
 <nav class="navbar navbar-expand-xl navbar-dark bg-vb mb-4" data-bs-theme="dark">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php">

@@ -25,6 +25,7 @@ body {
     color: var(--vb-tekst);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+body.manager { background-color: #fff3e0; }
 h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .navbar-brand {
     font-family: "Space Grotesk", Inter, system-ui, sans-serif;
     font-weight: 700;
