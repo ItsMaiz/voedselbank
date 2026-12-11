@@ -55,7 +55,7 @@ function nav_link(string $bestand, string $label, string $huidige): string
                     </ul>
                 </li>
             </ul>
-            <a class="navbar-text me-3 text-decoration-none text-nowrap" href="wachtwoord.php" title="Wachtwoord wijzigen"><?= e($g['naam']) ?> <span class="d-xl-none d-xxl-inline">(<?= e($g['rol']) ?>)</span></a>
+            <a class="navbar-text d-inline-block mt-2 mt-xl-0 ms-xl-3 me-3 text-decoration-none text-nowrap" href="wachtwoord.php" title="Wachtwoord wijzigen"><?= e($g['naam']) ?> <span class="d-xl-none d-xxl-inline">(<?= e($g['rol']) ?>)</span></a>
             <a class="btn btn-outline-light btn-sm" href="logout.php">Uitloggen</a>
         </div>
         <?php endif; ?>

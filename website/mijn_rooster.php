@@ -18,7 +18,10 @@ $diensten = $stmt->fetchAll();
 $paginatitel = 'Mijn rooster';
 require __DIR__ . '/includes/header.php';
 ?>
-<h1 class="h3 mb-3">Mijn rooster</h1>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">Mijn rooster</h1>
+    <a class="btn btn-primary" href="planning.php">Bekijk planning</a>
+</div>
 <?php if (!$diensten): ?>
     <div class="alert alert-info">Je bent nog niet ingepland. Geef je <a href="beschikbaarheid.php">beschikbaarheid</a> op, dan kan het management je inplannen.</div>
 <?php else: ?>
