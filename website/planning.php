@@ -2,14 +2,16 @@
 // Gemeenschappelijk: totale planning, zodat iedereen ziet wie er op welke datum is ingepland
 require_once __DIR__ . '/includes/auth.php';
 $g = vereis_rol(ALLE_ROLLEN);
+vereis_planning_tijden();
+werk_planning_bij(); // Dag 5: vaste weekdiensten lopen vanzelf door
 
 $maand = gekozen_maand();
 $dagen = dagen_van_maand($maand);
 $functies = db()->query('SELECT * FROM functie WHERE actief = 1 ORDER BY id')->fetchAll();
 
-$stmt = db()->prepare('SELECT p.datum, p.functie_id, p.gebruiker_id, CONCAT(g.voornaam, " ", g.achternaam) AS naam
+$stmt = db()->prepare('SELECT p.datum, p.functie_id, p.gebruiker_id, p.begintijd, p.eindtijd, CONCAT(g.voornaam, " ", g.achternaam) AS naam
                        FROM planning p JOIN gebruiker g ON g.id = p.gebruiker_id
-                       WHERE p.datum BETWEEN ? AND ? ORDER BY g.voornaam');
+                       WHERE p.datum BETWEEN ? AND ? ORDER BY p.begintijd, g.voornaam');
 $stmt->execute([$dagen[0], end($dagen)]);
 $rooster = [];
 foreach ($stmt->fetchAll() as $r) {
@@ -38,7 +40,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($functies as $f): ?>
                 <td>
                     <?php foreach ($rooster[$dag][$f['id']] ?? [] as $p): ?>
-                        <span class="badge <?= $p['gebruiker_id'] == $g['id'] ? 'bg-success' : 'bg-secondary' ?>"><?= e($p['naam']) ?></span>
+                        <span class="badge <?= $p['gebruiker_id'] == $g['id'] ? 'bg-success' : 'bg-secondary' ?>"><?= e($p['naam']) ?><?= tijden_tekst($p['begintijd'], $p['eindtijd']) ? ' ' . tijden_tekst($p['begintijd'], $p['eindtijd']) : '' ?></span><br>
                     <?php endforeach; ?>
                 </td>
             <?php endforeach; ?>
@@ -48,5 +50,5 @@ require __DIR__ . '/includes/header.php';
     </tbody>
 </table>
 </div>
-<p class="small text-muted">Groen = jijzelf.</p>
+<p class="small text-muted">Groen = jijzelf. Achter elke naam staat de tijd van de dienst. Vaste weekdiensten worden elke dag vanzelf aangevuld tot 4 weken vooruit.</p>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -29,12 +29,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'naam' => $gebruiker['voornaam'] . ' ' . $gebruiker['achternaam'],
             'rol'  => $gebruiker['rol'],
         ];
+        $_SESSION['laatst_actief'] = time();
+        // De eerste pagina na het inloggen markeert dit tabblad als ingelogd (zie includes/header.php)
+        $_SESSION['tab_markeren'] = true;
         db()->prepare('UPDATE gebruiker SET laatst_ingelogd = NOW() WHERE id = ?')->execute([$gebruiker['id']]);
         doorsturen('index.php');
     }
     // Zelfde melding bij onbekend e-mailadres of fout wachtwoord
     $fout = 'E-mailadres of wachtwoord is onjuist.';
 }
+
+// Uitleg tonen als iemand automatisch is uitgelogd
+$reden = $_GET['reden'] ?? ($_SESSION['uitlog_reden'] ?? '');
+unset($_SESSION['uitlog_reden']);
+$uitleg = [
+    'tab'  => 'Je bent uitgelogd omdat het tabblad of de browser was gesloten. Log opnieuw in.',
+    'stil' => 'Je bent uitgelogd omdat je 30 minuten niets hebt gedaan. Log opnieuw in.',
+][$reden] ?? '';
 
 $paginatitel = 'Inloggen';
 require __DIR__ . '/includes/header.php';
@@ -47,6 +58,7 @@ require __DIR__ . '/includes/header.php';
     <div class="login-formulier">
         <h1 class="h3 mb-1">Inloggen</h1>
         <p class="text-muted mb-4">Gebruik je e-mailadres van de voedselbank.</p>
+        <?php if ($uitleg && !$fout): ?><div class="alert alert-info"><?= e($uitleg) ?></div><?php endif; ?>
         <?php if ($fout): ?><div class="alert alert-danger"><?= e($fout) ?></div><?php endif; ?>
         <form method="post" autocomplete="off">
             <?= csrf_veld() ?>

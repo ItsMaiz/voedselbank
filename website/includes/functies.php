@@ -3,8 +3,23 @@
 ini_set('session.cookie_httponly', '1');
 ini_set('session.use_strict_mode', '1');
 ini_set('session.cookie_samesite', 'Strict');
+// De sessie-cookie heeft geen einddatum: hij verdwijnt als de browser wordt gesloten
+ini_set('session.cookie_lifetime', '0');
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+}
+
+/** Na zoveel seconden niets doen wordt een ingelogde gebruiker automatisch uitgelogd. */
+const SESSIE_MAX_STIL = 1800; // 30 minuten
+
+if (isset($_SESSION['gebruiker'])) {
+    if (time() - ($_SESSION['laatst_actief'] ?? time()) > SESSIE_MAX_STIL) {
+        // Te lang niets gedaan: sessie leegmaken, de volgende pagina stuurt door naar het inlogscherm
+        $_SESSION = ['uitlog_reden' => 'stil'];
+        session_regenerate_id(true);
+    } else {
+        $_SESSION['laatst_actief'] = time();
+    }
 }
 
 require_once __DIR__ . '/db.php';
@@ -145,9 +160,17 @@ function niet_geschikt_voor(int $product_id, int $klant_id): array
 // Zo niet, dan blijft de site gewoon werken zonder de baby-check.
 function baby_check_aan(): bool
 {
-    static $aan = null;
-    if ($aan === null) $aan = (bool)db()->query("SHOW COLUMNS FROM product LIKE 'alleen_baby'")->fetch();
-    return $aan;
+    return db_heeft('baby', "SHOW COLUMNS FROM product LIKE 'alleen_baby'");
+}
+
+// Controle of een uitbreiding van de database er al is. Zo'n controle (SHOW ...) is op XAMPP relatief traag,
+// daarom wordt het antwoord "ja" onthouden in de sessie en maar een keer per keer inloggen gevraagd.
+function db_heeft(string $sleutel, string $sql): bool
+{
+    if (!empty($_SESSION['db_klaar'][$sleutel])) return true;
+    $klaar = (bool)db()->query($sql)->fetch();
+    if ($klaar) $_SESSION['db_klaar'][$sleutel] = true;
+    return $klaar;
 }
 
 // Dag 4: houdbaarheid. Een levering is over datum als de houdbaarheidsdatum (THT) voor vandaag ligt.
@@ -164,4 +187,68 @@ function tel_over_datum(): int
     } catch (PDOException $ex) {
         return 0;
     }
+}
+
+// Dag 5: planning met tijden en vaste weekdiensten (database/07_dag5_planning_tijden.sql).
+// Toont een duidelijke melding als het SQL-bestand nog niet is geimporteerd.
+function vereis_planning_tijden(): void
+{
+    if (db_heeft('planning', "SHOW TABLES LIKE 'planning_vast'")) return;
+    $paginatitel = 'Planning';
+    $g = ingelogde_gebruiker();
+    require __DIR__ . '/header.php';
+    echo '<div class="alert alert-warning">Importeer eerst het bestand <code>database/07_dag5_planning_tijden.sql</code> in phpMyAdmin. Daarna werkt de planning met tijden.</div>';
+    require __DIR__ . '/footer.php';
+    exit;
+}
+
+/** Tijd uit de database (09:00:00) als 09:00; leeg als er geen tijd is. */
+function tijd_kort(?string $tijd): string
+{
+    return $tijd ? substr($tijd, 0, 5) : '';
+}
+
+/** Twee tijden als "09:00 - 13:00"; leeg als er geen tijden zijn. */
+function tijden_tekst(?string $van, ?string $tot): string
+{
+    return $van && $tot ? tijd_kort($van) . ' - ' . tijd_kort($tot) : '';
+}
+
+/** Geldige tijd uit een formulier (uu:mm), anders null. */
+function lees_tijd($waarde): ?string
+{
+    return is_string($waarde) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $waarde) ? $waarde : null;
+}
+
+// De planning loopt vanzelf door: voor elke vaste weekdienst worden de diensten voor de komende 4 weken aangemaakt.
+// Dit draait bij het openen van een planningspagina, hooguit een keer per dag per ingelogde gebruiker,
+// en doet alleen iets als er nieuwe dagen bij moeten komen. Wie zich voor een dag "niet beschikbaar" heeft gemeld, wordt die dag overgeslagen.
+// Een dienst die het management voor een dag heeft weggehaald, komt niet terug (gegenereerd_tot onthoudt tot waar we zijn).
+function werk_planning_bij(int $dagen_vooruit = 28, bool $nu = false): void
+{
+    // Een keer per dag is genoeg: daarna wordt deze functie direct overgeslagen ($nu = true na het maken van een vaste dienst)
+    if (!$nu && ($_SESSION['planning_bijgewerkt'] ?? '') === date('Y-m-d')) return;
+    $_SESSION['planning_bijgewerkt'] = date('Y-m-d');
+    $pdo = db();
+    $tot = date('Y-m-d', strtotime('+' . $dagen_vooruit . ' days'));
+    $stmt = $pdo->prepare('SELECT * FROM planning_vast WHERE actief = 1 AND (gegenereerd_tot IS NULL OR gegenereerd_tot < ?)');
+    $stmt->execute([$tot]);
+    $vast = $stmt->fetchAll();
+    if (!$vast) return;
+    $maak = $pdo->prepare(
+        'INSERT IGNORE INTO planning (datum, functie_id, gebruiker_id, begintijd, eindtijd, vast_id)
+         SELECT ?, ?, ?, ?, ?, ? FROM DUAL
+         WHERE NOT EXISTS (SELECT 1 FROM beschikbaarheid b WHERE b.gebruiker_id = ? AND b.datum = ? AND b.beschikbaar = 0)'
+    );
+    $klaar = $pdo->prepare('UPDATE planning_vast SET gegenereerd_tot = ? WHERE id = ?');
+    $pdo->beginTransaction();
+    foreach ($vast as $v) {
+        $dag = max(date('Y-m-d'), $v['gegenereerd_tot'] ? date('Y-m-d', strtotime($v['gegenereerd_tot'] . ' +1 day')) : date('Y-m-d'));
+        for (; $dag <= $tot; $dag = date('Y-m-d', strtotime($dag . ' +1 day'))) {
+            if ((int)date('N', strtotime($dag)) !== (int)$v['weekdag']) continue;
+            $maak->execute([$dag, $v['functie_id'], $v['gebruiker_id'], $v['begintijd'], $v['eindtijd'], $v['id'], $v['gebruiker_id'], $dag]);
+        }
+        $klaar->execute([$tot, $v['id']]);
+    }
+    $pdo->commit();
 }

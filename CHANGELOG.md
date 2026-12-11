@@ -48,6 +48,13 @@
 - Productkenmerken: nieuwe kolom "Alleen voor gezin met baby" om babyproducten aan te vinken
 - Eis 8 is niet veranderd: uit elke categorie moet nog steeds een product in het pakket
 - Database: los importbestand `06_dag5_babyproducten.sql` (kolom `alleen_baby` in `product`), ERD bijgewerkt
-- Testen: testprotocol uitgebreid naar 53 testgevallen en helemaal opnieuw uitgevoerd, allemaal geslaagd
+- Feedback van de docent verwerkt: bij beschikbaarheid vul je in van hoe laat tot hoe laat je kunt; bij het inplannen kies je een begintijd en een eindtijd
+- De tijden staan in de dagplanning, de totale planning en Mijn rooster
+- Vaste weekdiensten (vinkje "Elke week"): de planning loopt vanzelf door en wordt elke dag aangevuld tot 4 weken vooruit
+- Eén dag weghalen, niet beschikbaar melden of een vaste dienst stoppen kan zonder de rest van de reeks te veranderen
+- Database: los importbestand `07_dag5_planning_tijden.sql` (tijden in `beschikbaarheid` en `planning`, nieuwe tabel `planning_vast`, testdata met elke werkdag andere mensen en tijden)
+- Snelheid: Bootstrap staat nu lokaal in de website (map `css` en `js`) en de lettertypes laden op de achtergrond, zodat de site ook snel is als internet traag is of ontbreekt; controles op de database worden onthouden per sessie en de planning wordt hooguit één keer per dag aangevuld
+- Veiligheid: automatisch uitloggen. Wie het tabblad of de browser sluit, moet daarna opnieuw inloggen; na 30 minuten niets doen word je ook uitgelogd. Het inlogscherm legt uit waarom (`login.php`, `logout.php`, `includes/functies.php`, `includes/header.php`)
+- Testen: testprotocol uitgebreid naar 65 testgevallen en helemaal opnieuw uitgevoerd, allemaal geslaagd
 - Presentatie van het eindresultaat
 - Reflectie en eindversie van het portfolio

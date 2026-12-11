@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/auth.php';
 $g = vereis_rol([ROL_MAGAZIJN]);
 
 // Controle of de uitbreiding van de database (05_dag4_houdbaarheid.sql) al is geimporteerd
-$klaar = (bool)db()->query("SHOW COLUMNS FROM levering LIKE 'afgeboekt_op'")->fetch();
+$klaar = db_heeft('houdbaarheid', "SHOW COLUMNS FROM levering LIKE 'afgeboekt_op'");
 
 if ($klaar && $_SERVER['REQUEST_METHOD'] === 'POST') {
     controleer_csrf();

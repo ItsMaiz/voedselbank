@@ -13,12 +13,21 @@ function nav_link(string $bestand, string $label, string $huidige): string
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($paginatitel ?? 'Voedselbank') ?> - Voedselbank Geldermalsen</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap staat lokaal, zodat de site ook snel is als internet traag is of ontbreekt -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lettertypes laden op de achtergrond: de pagina wacht er niet op -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link href="css/stijl.css" rel="stylesheet">
+    <?php if ($g && !empty($_SESSION['tab_markeren'])): unset($_SESSION['tab_markeren']); ?>
+    <!-- Net ingelogd: dit tabblad onthoudt dat er hier is ingelogd. Dat geheugen verdwijnt als het tabblad sluit. -->
+    <script>sessionStorage.setItem('vb_ingelogd', '1');</script>
+    <?php elseif ($g): ?>
+    <!-- Veiligheid: is dit een nieuw tabblad (of was de browser gesloten), dan eerst uitloggen -->
+    <script>if (!sessionStorage.getItem('vb_ingelogd')) { location.replace('logout.php?reden=tab'); }</script>
+    <?php endif; ?>
 </head>
-<body<?= $g && $g['rol'] === ROL_MANAGEMENT ? ' class="manager"' : '' ?>>
+<body>
 <nav class="navbar navbar-expand-xl navbar-dark bg-vb mb-4" data-bs-theme="dark">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php">
